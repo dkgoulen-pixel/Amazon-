@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Special Offers</title>
+    <style>
+        /* Basic CSS for responsiveness, layout structure, and light/dark theme */
+        :root {
+            --background-color: #f8f8f8;
+            --text-color: #333;
+            --card-background: #fff;
+            --border-color: #eee;
+            --button-bg: #ff9900;
+            --button-text: #fff;
+            --header-bg: #232f3e;
+            --header-text: #fff;
+        }
+
+        body.dark-mode {
+            --background-color: #1a1a1a;
+            --text-color: #e0e0e0;
+            --card-background: #2a2a2a;
+            --border-color: #3a3a3a;
+            --button-bg: #e47911;
+            --button-text: #fff;
+            --header-bg: #131a22;
+            --header-text: #e0e0e0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+
+        .theme-switcher {
+            cursor: pointer;
+            font-size: 1.5em;
+            /* Placeholder for sun/moon icon */
+        }
+        .theme-switcher:before { content: "☀️"; }
+        body.dark-mode .theme-switcher:before { content: "🌙"; }
+
+
+        .slider-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background-color: var(--card-background); /* Background for empty slider or loading */
+            height: 300px; /* Fixed height for the slider frame */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            height: 100%; /* Take full height of container */
+        }
+
+        .slider-item {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box; /* Include padding/border in element's total width/height */
+        }
+
+        .slider-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* IMPORTANT: Ensures full image visibility */
+            display: block;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* Fixed 3 columns */
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+
+        .product-card {
+            background-color: var(--card-background);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        .product-card img {
+            max-width: 100%;
+            height: 200px; /* Fixed height for product images */
+            object-fit: contain; /* Ensures full image visibility */
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .product-card h3 {
+            font-size: 1.2em;
+            margin: 10px 0;
+            color: var(--text-color);
+        }
+
+        .product-card button {
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 10px;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .product-card button:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+            z-index: -1;
+        }
+        .product-card button:hover:before {
+            width: 200%;
+            height: 200%;
+        }
+        .product-card button:hover {
+            background-color: #e47911; /* Slightly darker on hover */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        body.dark-mode .product-card button:hover {
+            background-color: #d16b0b;
+        }
+
+        /* Mobile Adjustments for 3-column grid */
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr); /* Still 3 columns */
+                gap: 10px; /* Smaller gap */
+                padding: 10px;
+            }
+            .product-card {
+                padding: 10px;
+            }
+            .product-card h3 {
+                font-size: 1em;
+            }
+            .product-card img {
+                height: 150px; /* Adjust image height for smaller screens */
+            }
+            .product-card button {
+                padding: 8px 10px;
+                font-size: 0.9em;
+            }
+            .header h1 {
+                font-size: 1.2em;
+            }
+            .theme-switcher {
+                font-size: 1.2em;
+            }
+            .slider-container {
+                height: 200px; /* Adjust slider height for smaller screens */
+                margin: 10px auto;
+            }
+        }
+
+        /* Further small screen adjustments if needed for readability */
+        @media (max-width: 480px) {
+            .product-grid {
+                /* Even on very small screens, maintain 3 columns,
+                   allowing cards to become quite narrow but still visible */
+                gap: 5px;
+                padding: 5px;
+            }
+            .product-card {
+                padding: 5px;
+            }
+            .product-card h3 {
+                font-size: 0.8em; /* Smaller text for narrow cards */
+                margin: 5px 0;
+            }
+            .product-card img {
+                height: 100px;
+            }
+            .product-card button {
+                padding: 5px 8px;
+                font-size: 0.8em;
+            }
+            .header {
+                padding: 10px;
+            }
+            .header h1 {
+                font-size: 1em;
+            }
+            .theme-switcher {
+                font-size: 1em;
+            }
+            .slider-container {
+                height: 150px;
+                margin: 5px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Amazon Special Offers</h1>
+        <div class="theme-switcher" id="themeSwitcher"></div>
+    </div>
+
+    <div class="slider-container">
+        <div class="slider" id="imageSlider">
+            <!-- Slider images will be loaded here -->
+            <p id="sliderPlaceholder" style="text-align: center; width: 100%; color: var(--text-color);">Loading amazing offers...</p>
+        </div>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+        <!-- Products will be loaded here -->
+        <p id="productPlaceholder" style="grid-column: 1 / -1; text-align: center; color: var(--text-color);">No products available yet. Check back soon!</p>
+    </div>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script>
+        // Firebase Configuration (REPLACE WITH YOUR ACTUAL CONFIG)
+        const firebaseConfig = {
+  apiKey: "AIzaSyC1Kg9wLRB8U5kuaNitkPRLHXpP2PPmWtw",
+  authDomain: "youbuy-me24.firebaseapp.com",
+  databaseURL: "https://youbuy-me24-default-rtdb.firebaseio.com",
+  projectId: "youbuy-me24",
+  storageBucket: "youbuy-me24.firebasestorage.app",
+  messagingSenderId: "102398762453",
+  appId: "1:102398762453:web:c62135e40f95503e93715c"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM Elements
+        const themeSwitcher = document.getElementById('themeSwitcher');
+        const imageSlider = document.getElementById('imageSlider');
+        const productGrid = document.getElementById('productGrid');
+        const sliderPlaceholder = document.getElementById('sliderPlaceholder');
+        const productPlaceholder = document.getElementById('productPlaceholder');
+
+        // --- Theme Switcher ---
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme) {
+            document.body.classList.add(currentTheme);
+        } else {
+            document.body.classList.add('light-mode'); // Default to light mode
+        }
+
+        themeSwitcher.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark-mode');
+            } else {
+                localStorage.setItem('theme', 'light-mode');
+            }
+        });
+
+        // --- Slider Functionality ---
+        let currentSlide = 0;
+        let sliderInterval;
+
+        function updateSlider() {
+            const slides = imageSlider.children;
+            if (slides.length === 0) return;
+
+            // Filter out the placeholder if it exists and is the only child
+            const actualSlides = Array.from(slides).filter(child => child.id !== 'sliderPlaceholder');
+            if (actualSlides.length === 0) return;
+
+            currentSlide = (currentSlide + 1) % actualSlides.length;
+            imageSlider.style.transform = `translateX(-${currentSlide * 100}%)`;
+        }
+
+        function startSlider() {
+            if (sliderInterval) clearInterval(sliderInterval); // Clear existing interval
+            sliderInterval = setInterval(updateSlider, 3000); // Change image every 3 seconds
+        }
+
+        function loadSliders() {
+            database.ref('slider').on('value', (snapshot) => {
+                imageSlider.innerHTML = ''; // Clear previous slides
+                let sliderCount = 0;
+                snapshot.forEach((childSnapshot) => {
+                    if (sliderCount >= 4) return; // Limit to 4 sliders
+                    const slider = childSnapshot.val();
+                    const slideDiv = document.createElement('div');
+                    slideDiv.className = 'slider-item';
+                    slideDiv.innerHTML = `<a href="${slider.url}" target="_blank" rel="noopener noreferrer"><img src="${slider.image}" alt="Special Offer"></a>`;
+                    imageSlider.appendChild(slideDiv);
+                    sliderCount++;
+                });
+
+                if (sliderCount === 0) {
+                    imageSlider.innerHTML = `<p id="sliderPlaceholder" style="text-align: center; width: 100%; color: var(--text-color);">No slider images available.</p>`;
+                } else {
+                    startSlider(); // Start slider only if there are images
+                }
+            }, (error) => {
+                console.error("Error loading sliders:", error);
+                imageSlider.innerHTML = `<p id="sliderPlaceholder" style="text-align: center; width: 100%; color: var(--text-color);">Error loading slider images.</p>`;
+            });
+        }
+
+        // --- Product Display Functionality ---
+        function loadProducts() {
+            database.ref('products').on('value', (snapshot) => {
+                productGrid.innerHTML = ''; // Clear previous products
+                let productCount = 0;
+                snapshot.forEach((childSnapshot) => {
+                    const product = childSnapshot.val();
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    productCard.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}">
+                        <h3>${product.name}</h3>
+                        <button onclick="window.open('${product.buttonUrl}', '_system');">${product.buttonText}</button>
+                    `;
+                    productGrid.appendChild(productCard);
+                    productCount++;
+                });
+
+                if (productCount === 0) {
+                    productGrid.innerHTML = `<p id="productPlaceholder" style="grid-column: 1 / -1; text-align: center; color: var(--text-color);">No products available yet. Check back soon!</p>`;
+                } else {
+                    productPlaceholder.style.display = 'none'; // Hide if products are loaded
+                }
+            }, (error) => {
+                console.error("Error loading products:", error);
+                productGrid.innerHTML = `<p id="productPlaceholder" style="grid-column: 1 / -1; text-align: center; color: var(--text-color);">Error loading products.</p>`;
+            });
+        }
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSliders();
+            loadProducts();
+        });
+    </script>
+</body>
+</html>
